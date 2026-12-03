@@ -1,6 +1,3 @@
-
-README
- · TXT
 NAWA Creative website
 =====================
 index.html     the whole website
