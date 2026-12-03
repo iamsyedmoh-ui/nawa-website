@@ -81,8 +81,12 @@ header{position:sticky;top:10px;z-index:60;padding:0 12px}
 .js .hero [data-s]{opacity:0;transform:translateY(24px);filter:blur(6px)}
 body.go .hero [data-s]{opacity:1;transform:none;filter:none;transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .9s;transition-delay:calc(var(--i)*110ms)}
 /* marquee */
-.mq{overflow:hidden;border-block:1px solid var(--line);background:var(--brand);color:var(--on);padding:16px 0;white-space:nowrap}
-.mqt{display:inline-block;font-family:Unbounded,sans-serif;font-weight:400;font-size:.95rem;will-change:transform}.mqt span{margin:0 26px}.mqt b{color:var(--glow)}
+.mq{display:grid;gap:14px;padding:44px 0 8px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mqr{overflow:hidden;white-space:nowrap}.mqt{display:inline-block;will-change:transform}
+.pl{display:inline-flex;align-items:center;gap:10px;margin:0 7px;padding:12px 24px;border:1px solid var(--line);border-radius:999px;background:var(--card);backdrop-filter:blur(12px);font-family:Unbounded,sans-serif;font-size:.88rem;box-shadow:var(--shadow);transition:transform .3s,border-color .3s,box-shadow .3s,background .3s}
+.pl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow)}
+.mqr+.mqr .pl{background:rgba(var(--rgb),.08)}.mqr+.mqr .pl::before{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.pl:hover{transform:translateY(-4px) scale(1.04);border-color:var(--glow);box-shadow:0 14px 30px -10px rgba(var(--rgb2),.55)}
 /* cards */
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
 .card{position:relative;overflow:hidden;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:var(--shadow);transition:transform .25s ease-out,border-color .3s;transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg))}
@@ -241,7 +245,7 @@ section{padding:72px 0}.hero{padding:36px 0 32px;min-height:0}.hgrid{grid-templa
 </div>
 </div>
 </section>
-<div class="mq" aria-hidden="true"><div class="mqt" id="mqt"><span>Social Media</span><b>✦</b><span>Paid Media</span><b>✦</b><span>Graphic Design</span><b>✦</b><span>AI Automation</span><b>✦</b><span>Web Design</span><b>✦</b><span>Cyber Security</span><b>✦</b><span>Real Estate</span><b>✦</b><span>Interior Design</span><b>✦</b><span>Beauty</span><b>✦</b><span>Hospitality</span><b>✦</b><span>Automotive</span><b>✦</b><span>Retail</span><b>✦</b></div></div>
+<div class="mq" aria-hidden="true"><div class="mqr"><div class="mqt" id="mqt"><span class="pl">Social Media</span><span class="pl">Paid Media</span><span class="pl">Graphic Design</span><span class="pl">AI Automation</span><span class="pl">Web Design</span><span class="pl">Cyber Security</span></div></div><div class="mqr"><div class="mqt"><span class="pl">Real Estate</span><span class="pl">Interior Design</span><span class="pl">Beauty</span><span class="pl">Hospitality</span><span class="pl">Automotive</span><span class="pl">Retail</span></div></div></div>
 
 <section id="services">
 <div class="wrap">
@@ -455,9 +459,10 @@ var secs=$$('main section[id]'),links=$$('.links a:not(.btn)');
 var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('act',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});secs.forEach(function(s){so.observe(s)});
 /* reveal */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});$$('.rv').forEach(function(el){io.observe(el)});
-/* marquee reacts to scroll speed and direction */
-function mqSize(){half=mqt.scrollWidth;mqt.innerHTML+=mqt.innerHTML;half=mqt.scrollWidth/2}
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){mqSize();if(!rm)(function loop(){var dy=scrollY-last;last=scrollY;vel+=(dy-vel)*.08;mx-=.7+vel*.3;if(mx<=-half)mx+=half;if(mx>0)mx-=half;mqt.style.transform='translateX('+mx+'px)';requestAnimationFrame(loop)})()});
+/* pill rows drift in opposite directions and react to scroll speed */
+var rows=$$('.mqt').map(function(el,i){return{el:el,base:el.innerHTML,x:0,half:0,dir:i?-1:1}});
+function mqSize(){rows.forEach(function(r){r.el.innerHTML=r.base;var w=r.el.scrollWidth,n=Math.ceil(innerWidth/w)+2;r.el.innerHTML=r.base.repeat(n);r.half=r.el.scrollWidth/n})}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){mqSize();addEventListener('resize',function(){clearTimeout(mqSize.t);mqSize.t=setTimeout(mqSize,200)});if(!rm)(function loop(){var dy=scrollY-last;last=scrollY;vel+=(dy-vel)*.08;rows.forEach(function(r){r.x-=r.dir*(.7+vel*.3);if(r.x<=-r.half)r.x+=r.half;if(r.x>0)r.x-=r.half;r.el.style.transform='translateX('+r.x+'px)'});requestAnimationFrame(loop)})()});
 /* magnetic buttons */
 if(fine&&!rm)$$('.btn').forEach(function(el){el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();el.style.translate=((e.clientX-r.left-r.width/2)*.22)+'px '+((e.clientY-r.top-r.height/2)*.35)+'px'});el.addEventListener('pointerleave',function(){el.style.translate=''})});
 /* hero phone tilt + chip parallax */
